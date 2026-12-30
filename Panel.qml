@@ -18,7 +18,7 @@ import qs
 // move the secret from the manager's CLI straight to wtype / wl-copy.
 //   Enter  fill login (user ⇥ password)    Ctrl+Enter  password only
 //   Ctrl+C copy username    Ctrl+Shift+C copy password    Ctrl+P pin to app
-// With ewe Safe (provider ewe): a locked safe shows "press Enter to unlock";
+// With Safe (provider ewe): a locked safe shows "press Enter to unlock";
 // Enter closes the picker (the login prompt or the Safe window needs the
 // keyboard — the master password is never typed here), runs `ewe-pass
 // unlock`, and reopens on the same window. Ctrl+L locks the safe.
@@ -54,7 +54,7 @@ Scope {
     property var items: []             // [{id, title, username, host, score, reason}]
     property string provider: ""       // ewe | 1password | bitwarden | pass
     property string providerLabel: ""
-    property bool locked: false        // ewe Safe answered "locked"
+    property bool locked: false        // Safe answered "locked"
     property bool offerSafe: false     // the provider can't answer; a safe is set up
     property bool switching: false     // `ewe-pass use-safe` is running
     property bool resumeTarget: false  // reopening after an unlock: keep the window
@@ -131,7 +131,7 @@ Scope {
     }
     function showLocked() {
         items = []; matched = 0; selected = 0; locked = true
-        error = "ewe Safe is locked — press Enter to unlock"; hint = ""
+        error = "Safe is locked — press Enter to unlock"; hint = ""
     }
     function notify(title, body) { Quickshell.execDetached(["notify-send", "-a", "ewe", "-i", "dialog-password", title, body || ""]) }
 
@@ -201,7 +201,7 @@ Scope {
                 try { d = JSON.parse(this.text) } catch (e) { d = null }
                 if (d && d.ok) { root.resumeTarget = true; root.open = true; return }
                 if (d && d.error === "cancelled") return
-                root.notify("ewe Safe is still locked", (d ? (d.message || d.error || "") : "no answer from ewe-pass") + (d && d.hint ? "\n" + d.hint : ""))
+                root.notify("Safe is still locked", (d ? (d.message || d.error || "") : "no answer from ewe-pass") + (d && d.hint ? "\n" + d.hint : ""))
             }
         }
     }
@@ -215,14 +215,14 @@ Scope {
                 var d = null
                 try { d = JSON.parse(this.text) } catch (e) { d = null }
                 if (!d || !d.ok) {
-                    root.toast = "Couldn't switch to ewe Safe" + (d && (d.message || d.error) ? ": " + (d.message || d.error) : "")
+                    root.toast = "Couldn't switch to Safe" + (d && (d.message || d.error) ? ": " + (d.message || d.error) : "")
                     return
                 }
                 root.overrideOver = root.providerSetting
                 root.providerOverride = "ewe"
                 root.resumeTarget = true          // the same window, now from Safe
                 root.openPicker()
-                root.toast = "Super+P fills from ewe Safe now"
+                root.toast = "Super+P fills from Safe now"
             }
         }
     }
@@ -234,8 +234,8 @@ Scope {
             onStreamFinished: {
                 var d = null
                 try { d = JSON.parse(this.text) } catch (e) { d = null }
-                if (d && d.ok) { root.showLocked(); root.toast = "ewe Safe locked" }
-                else root.toast = "Couldn't lock ewe Safe"
+                if (d && d.ok) { root.showLocked(); root.toast = "Safe locked" }
+                else root.toast = "Couldn't lock Safe"
             }
         }
     }
@@ -428,7 +428,7 @@ Scope {
                             QsButton {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 visible: root.offerSafe
-                                label: "Use ewe Safe"; ic: Theme.icLock; variant: "primary"; size: "sm"
+                                label: "Use Safe"; ic: Theme.icLock; variant: "primary"; size: "sm"
                                 busy: root.switching; disabled: root.switching
                                 onGo: root.useSafe()
                             }
@@ -441,7 +441,7 @@ Scope {
                     width: parent.width
                     text: root.toast !== "" ? root.toast
                         : root.locked ? "Enter unlock · Esc close"
-                        : root.offerSafe ? "Enter use ewe Safe for Super+P · Esc close"
+                        : root.offerSafe ? "Enter use Safe for Super+P · Esc close"
                         : (root.matched > 0 ? root.matched + " for this app · " : "") + "Enter fill · Ctrl+Enter password · Ctrl+C user · Ctrl+Shift+C password · Ctrl+P pin"
                           + (root.provider === "ewe" ? " · Ctrl+L lock" : "")
                     color: Theme.textMuted; font.family: Theme.type.caption.family; font.pixelSize: Theme.type.caption.size
