@@ -112,7 +112,7 @@ rm -rf "$SB/run/ewe-pass"
 m="$(./ewe-pass match --class a --title b || true)"
 check "match: op error → ok:false with hint" "echo '$m' | grep -q '\"ok\": false' && echo '$m' | grep -q 'hint'"
 
-# 7. ewe Safe (provider ewe): a fake `ewe-safe` speaking docs/PROTOCOL.md --
+# 7. Safe (provider ewe): a fake `ewe-safe` speaking docs/PROTOCOL.md --
 mkdir -p "$SB/safebin"
 cat > "$SB/safebin/ewe-safe" <<'ES'
 #!/usr/bin/env python3
@@ -165,7 +165,7 @@ st="$(./ewe-pass status)"
 check "Safe installed but not set up → auto keeps 1Password" "echo '$st' | j 'assert d[\"provider\"]==\"1password\", d'"
 echo unlocked > "$SAFE_STATE"
 st="$(./ewe-pass status)"
-check "a set-up, unlocked safe → auto picks ewe, ready" "echo '$st' | j 'assert d[\"provider\"]==\"ewe\" and d[\"ready\"] is True and d[\"label\"]==\"ewe Safe\", d'"
+check "a set-up, unlocked safe → auto picks ewe, ready" "echo '$st' | j 'assert d[\"provider\"]==\"ewe\" and d[\"ready\"] is True and d[\"label\"]==\"Safe\", d'"
 m="$(./ewe-pass match --class discord --title 'Discord' --limit 5)"
 check "match: Safe's items and scores, host from the first url" "echo '$m' | j 'i=d[\"items\"][0]; assert d[\"provider\"]==\"ewe\" and i[\"id\"].startswith(\"1111\") and i[\"host\"]==\"discord.com\" and i[\"score\"]==30 and d[\"matched\"]==1, d'"
 check "match: the window and limit go to ewe-safe" "grep -q -- 'ewe-safe match --class discord --title Discord --limit 5' '$SAFE_LOG'"
@@ -185,20 +185,20 @@ check "lock → ewe-safe lock" "echo '$r' | j 'assert d[\"ok\"] and d[\"locked\"
 st="$(./ewe-pass status)"
 check "locked: status says so (not ready, locked)" "echo '$st' | j 'assert d[\"provider\"]==\"ewe\" and d[\"ready\"] is False and d[\"locked\"] is True, d'"
 m="$(./ewe-pass match --class discord --title x || true)"
-check "locked: match → error locked, the sentence in message, provider named" "echo '$m' | j 'assert d[\"ok\"] is False and d[\"error\"]==\"locked\" and d[\"message\"]==\"ewe Safe is locked\" and d[\"provider\"]==\"ewe\" and d[\"hint\"], d'"
+check "locked: match → error locked, the sentence in message, provider named" "echo '$m' | j 'assert d[\"ok\"] is False and d[\"error\"]==\"locked\" and d[\"message\"]==\"Safe is locked\" and d[\"provider\"]==\"ewe\" and d[\"hint\"], d'"
 : > "$WTYPE_LOG"
 r="$(FAKE_PID=4242 ./ewe-pass fill 11111111-aaaa-4aaa-8aaa-111111111111 --pid 4242 || true)"
 check "locked: fill types nothing, says locked" "echo '$r' | j 'assert d[\"error\"]==\"locked\", d' && [ ! -s \"\$WTYPE_LOG\" ]"
 r="$(./ewe-pass unlock)"
 check "unlock → ewe-safe unlock --ask" "echo '$r' | j 'assert d[\"ok\"] and d[\"items\"]==2, d' && grep -q 'ewe-safe unlock --ask' '$SAFE_LOG' && [ \"\$(cat \"\$SAFE_STATE\")\" = unlocked ]"
 r="$(EWE_PASS_PROVIDER=1password ./ewe-pass unlock || true)"
-check "unlock with another provider → a clear error" "echo '$r' | j 'assert d[\"ok\"] is False and \"ewe Safe\" in d[\"error\"], d'"
+check "unlock with another provider → a clear error" "echo '$r' | j 'assert d[\"ok\"] is False and \"Safe\" in d[\"error\"], d'"
 export PATH="$OLDPATH"
 check "no ewe-safe on the test PATH (the real one never answers)" "! command -v ewe-safe >/dev/null"
 EWE_PASS_PROVIDER=ewe ./ewe-pass status > "$SB/st.json"     # (the message has an apostrophe)
-check "provider ewe without ewe-safe → install hint" "j 'assert d[\"ready\"] is False and d[\"error\"]==\"ewe Safe isn\x27t installed\" and d[\"hint\"]==\"Install ewe Safe (package ewe-safe) with Komble\", d' < '$SB/st.json'"
+check "provider ewe without ewe-safe → install hint" "j 'assert d[\"ready\"] is False and d[\"error\"]==\"Safe isn\x27t installed\" and d[\"hint\"]==\"Install Safe (package ewe-safe) with Komble\", d' < '$SB/st.json'"
 EWE_PASS_PROVIDER=ewe ./ewe-pass match --class x --title y > "$SB/m.json"
-check "match with provider ewe and no ewe-safe → the same, no traceback" "j 'assert d[\"ok\"] is False and d[\"hint\"]==\"Install ewe Safe (package ewe-safe) with Komble\", d' < '$SB/m.json'"
+check "match with provider ewe and no ewe-safe → the same, no traceback" "j 'assert d[\"ok\"] is False and d[\"hint\"]==\"Install Safe (package ewe-safe) with Komble\", d' < '$SB/m.json'"
 
 # 8. Super+P without 1Password: "Use Safe" when the provider can't answer --
 # op as on the owner's machine 2026-10-15: the app integration is gone
