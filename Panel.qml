@@ -306,6 +306,7 @@ Scope {
                         text: Theme.icLock; font.family: Theme.fontIcons; font.pixelSize: Theme.iconMd; color: Theme.accentText
                     }
                     Text {
+                        textFormat: Text.PlainText
                         anchors.left: hdrIcon.right; anchors.leftMargin: Theme.spaceS
                         anchors.right: prov.left; anchors.rightMargin: Theme.spaceS
                         anchors.verticalCenter: parent.verticalCenter
@@ -382,13 +383,14 @@ Scope {
                             anchors.left: glyph.right; anchors.leftMargin: Theme.spaceS + Theme.spaceXs
                             anchors.right: cap.left; anchors.rightMargin: Theme.spaceS
                             anchors.verticalCenter: parent.verticalCenter
-                            Text { width: parent.width; text: modelData.title; color: Theme.textPrimary
+                            Text { textFormat: Text.PlainText; width: parent.width; text: modelData.title; color: Theme.textPrimary
                                    font.family: Theme.type.body.family; font.pixelSize: Theme.type.body.size
                                    font.weight: row.sel ? Theme.fontWeightMedium : Theme.fontWeightRegular; elide: Text.ElideRight }
-                            Text { width: parent.width; visible: modelData.username !== ""; text: modelData.username; color: Theme.textMuted
+                            Text { textFormat: Text.PlainText; width: parent.width; visible: modelData.username !== ""; text: modelData.username; color: Theme.textMuted
                                    font.family: Theme.type.caption.family; font.pixelSize: Theme.type.caption.size; elide: Text.ElideRight }
                         }
                         Text {
+                            textFormat: Text.PlainText
                             id: cap
                             anchors.right: parent.right; anchors.rightMargin: Theme.spaceS; anchors.verticalCenter: parent.verticalCenter
                             text: modelData.score > 0 ? modelData.reason : modelData.host
@@ -409,6 +411,7 @@ Scope {
                             anchors.centerIn: parent; width: parent.width - 2 * Theme.spaceMd; spacing: Theme.spaceXs
                             visible: !root.busy
                             Text {
+                                textFormat: Text.PlainText
                                 width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                                 text: root.error ? root.error
                                     : (root.items.length === 0 ? "No logins in " + (root.providerLabel || "your password manager") + "."
